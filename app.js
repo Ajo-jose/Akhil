@@ -64,7 +64,7 @@ if (calm) {
   pause.textContent = "Play";
 } else {
   const thumbs = [...track.querySelectorAll(".thumb")];
-  const hero = $(".hero picture"), bar = make("i", { className: "progress" });
+  const hero = $(".layers"), shot = $(".shot img"), facts = $(".facts"), bar = make("i", { className: "progress" });
   pin.append(bar);
   let travel = 0, current = 0;
   const measure = () => {
@@ -89,7 +89,10 @@ if (calm) {
     const grow = clamp(1 - showreel.getBoundingClientRect().top / innerHeight, 0, 1);
     showreel.style.setProperty("--inset", (1 - grow).toFixed(3));
     const y = clamp(scrollY / innerHeight, 0, 1);
-    hero.style.transform = `translate3d(0,${y * 12}%,0)`;
+    hero.style.transform = `translate3d(0,${y * 22}%,0)`;
+    hero.style.filter = y > 0.02 ? `blur(${(y * 6).toFixed(1)}px)` : "";
+    hero.style.opacity = 1 - y * 0.8;
+    shot.style.translate = `0 ${(clamp(facts.getBoundingClientRect().top / innerHeight, -1, 1) * 7).toFixed(2)}%`;
     requestAnimationFrame(frame);
   };
   new ResizeObserver(measure).observe(track);

@@ -2,30 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ece6da">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D design portfolio</title>
 <meta name="description" content="3D product renders, packaging, scenes and motion.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Unbounded:wght@300;400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <meta property="og:title" content="AKHIL · 3D design portfolio">
 <meta property="og:image" content="https://akhil3d-portfolio.vercel.app/media/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
 <nav class="top">
   <a href="#top" data-name></a>
   <div><a href="#showreel">Reel</a><a href="#work">Work</a><a href="#contact">Contact</a></div>
 </nav>
 <header class="hero" id="top">
-  <picture>
-    <source media="(max-width:700px)" srcset="media/cover-mobile.webp" width="1125" height="2000">
-    <img src="media/cover.webp" width="2000" height="1125" alt="Portrait of Akhil" fetchpriority="high">
-  </picture>
-  <h1 data-name></h1>
-  <p data-intro></p>
+  <div class="layers">
+    <picture><source media="(max-width:700px)" srcset="media/hero-mobile.webp"><img class="photo" src="media/hero.webp" width="2000" height="1125" alt="Portrait of Akhil"></picture>
+    <div class="title"><p>3D designer</p><h1 data-name></h1></div>
+    <picture><source media="(max-width:700px)" srcset="media/hero-mobile-cut.webp"><img class="cut" src="media/hero-cut.webp" width="2000" height="1125" alt="" aria-hidden="true"></picture>
+  </div>
+  <p class="intro" data-intro></p>
+  <a class="pill" href="#work">See the work</a>
 </header>
-<div class="band" aria-hidden="true"><div id="band"></div></div>
+
+<section class="statement" aria-label="Products, packs and places, built in 3D">
+  <h2 data-reveal data-split aria-hidden="true">
+    <span class="ln">Products<i class="dot"><img src="media/keyboard.webp" alt="" style="object-position:50% 50%"></i>packs</span>
+    <span class="ln">and places<i class="dot"><img src="media/gem-still.webp" alt="" style="object-position:50% 50%"></i></span>
+    <span class="ln">built in<i class="dot"><img src="media/butterfly.webp" alt="" style="object-position:70% 40%"></i>3D</span>
+  </h2>
+</section>
+
+<section class="facts" data-reveal>
+  <div class="wrap">
+    <div>
+      <h2 data-split><span class="ln">Modelled,</span><span class="ln">lit and</span><span class="ln">set in</span><span class="ln">motion</span></h2>
+      <a class="badge" href="#showreel" aria-label="Watch the showreel"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="32"/></svg><b></b></a>
+    </div>
+    <div>
+      <p>Akhil builds product renders, packaging, scenes and short films. A label starts as a flat design, goes onto a clay model, and ends up standing in a forest or on a table.</p>
+      <dl>
+        <div><dt>Products</dt><dd>Keyboard, headphones, iron</dd></div>
+        <div><dt>Packaging</dt><dd>Rice pack, bottle label</dd></div>
+        <div><dt>Scenes</dt><dd>Butterfly, Manichitrathazhu</dd></div>
+        <div><dt>Motion</dt><dd>Red Knight, Museum of the Future</dd></div>
+      </dl>
+    </div>
+    <figure class="shot"><img src="media/jawan-forest.webp" alt="Legendary Jawan bottle render standing in a forest" loading="lazy"></figure>
+  </div>
+</section>
 <section id="showreel">
   <div class="stage">
     <video id="reel" src="media/showreel.mp4" poster="media/showreel-poster.jpg" autoplay muted loop playsinline aria-label="Showreel"></video>

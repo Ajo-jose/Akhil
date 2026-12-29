@@ -1,8 +1,5 @@
 // Entrance, pointer and in-view motion. Skipped for people who ask for reduced motion.
 (() => {
-  const band = document.querySelector("#band");
-  const words = ["Product renders", "Packaging", "Scenes", "Motion"];
-  band.innerHTML = words.map((w) => `<span>${w}</span>`).join("").repeat(4);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const root = document.documentElement;
   root.classList.add("motion");
@@ -25,6 +22,31 @@
   const talk = document.querySelector("footer h2");
   split(talk);
   new IntersectionObserver(([e]) => talk.classList.toggle("in", e.isIntersecting), { threshold: 0.4 }).observe(talk);
+
+  // statement and facts: reveal letter by letter when they scroll into view
+  let n = 0;
+  for (const h of document.querySelectorAll("[data-split]")) {
+    for (const node of [...h.querySelectorAll(".ln")].flatMap((l) => [...l.childNodes])) {
+      if (node.nodeType !== 3) { node.style.setProperty("--i", n++); continue; }
+      node.replaceWith(...node.textContent.split(/( )/).map((word) => {
+        if (word === " ") return " ";
+        const w = document.createElement("span");
+        w.className = "word";
+        w.append(...[...word].map((c) => {
+          const b = document.createElement("b");
+          b.textContent = c;
+          b.style.setProperty("--i", n++);
+          return b;
+        }));
+        return w;
+      }));
+    }
+    n = 0;
+  }
+  const shown = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); shown.unobserve(e.target); }
+  }), { threshold: 0.3 });
+  document.querySelectorAll("[data-reveal]").forEach((el) => shown.observe(el));
 
   // letters stretch toward the pointer, like the smear in the portrait
   let px = -9999, py = -9999;
@@ -68,17 +90,11 @@
     a.addEventListener("pointerleave", () => (a.style.translate = ""));
   }
 
-  let drift = 0, last = scrollY, boost = 0;
   const tick = () => {
     const y = scrollY;
-    boost += (Math.abs(y - last) - boost) * 0.08;
-    last = y;
-    drift = (drift + 0.6 + boost * 0.5) % (band.scrollWidth / 4 || 1);
-    band.style.transform = `translate3d(${-drift}px,0,0)`;
-
     if (y < innerHeight) {
       const away = Math.min(y / innerHeight, 1);
-      title.style.letterSpacing = `${-0.045 + away * 0.12}em`;
+      title.style.letterSpacing = `${-0.04 + away * 0.1}em`;
       const box = title.getBoundingClientRect();
       for (const l of letters) {
         const r = l.getBoundingClientRect();
