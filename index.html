@@ -2,27 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3D design portfolio</title>
 <meta name="description" content="3D product renders, packaging, scenes and motion.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <meta property="og:title" content="AKHIL · 3D design portfolio">
 <meta property="og:image" content="https://akhil3d-portfolio.vercel.app/media/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<header class="hero">
+<nav class="top">
+  <a href="#top" data-name></a>
+  <div><a href="#showreel">Reel</a><a href="#work">Work</a><a href="#contact">Contact</a></div>
+</nav>
+<header class="hero" id="top">
   <picture>
     <source media="(max-width:700px)" srcset="media/cover-mobile.webp" width="1125" height="2000">
     <img src="media/cover.webp" width="2000" height="1125" alt="Portrait of Akhil" fetchpriority="high">
   </picture>
-  <nav><a href="#work">Work</a><a href="#contact" class="cta">Get in touch</a></nav>
-  <div class="who"><h1 data-name></h1><p data-intro></p></div>
+  <h1 data-name></h1>
+  <p data-intro></p>
 </header>
-<video id="reel" src="media/showreel.mp4" poster="media/showreel-poster.jpg" autoplay muted loop playsinline controls aria-label="Showreel"></video>
-<main id="work"></main>
-<footer id="contact"><h2>Get in touch</h2><div id="links"></div></footer>
+<section id="showreel">
+  <div class="stage">
+    <video id="reel" src="media/showreel.mp4" poster="media/showreel-poster.jpg" autoplay muted loop playsinline aria-label="Showreel"></video>
+    <button type="button" id="pause">Pause</button>
+  </div>
+</section>
+<main id="work" aria-label="Work"></main>
+<footer id="contact"><h2>Let&#8217;s talk</h2><div id="links"></div></footer>
+<div id="cursor" aria-hidden="true">View</div>
 <dialog id="view" aria-labelledby="vt">
   <div class="bar"><div><h2 id="vt"></h2><p id="vk"></p></div><button type="button" id="close">Close</button></div>
   <p id="vx"></p>

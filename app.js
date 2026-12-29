@@ -5,7 +5,7 @@ const make = (tag, props = {}, ...kids) => {
   return el;
 };
 const me = window.PROFILE;
-$("[data-name]").textContent = me.name;
+document.querySelectorAll("[data-name]").forEach((el) => (el.textContent = me.name));
 $("[data-intro]").textContent = me.intro;
 document.title = `${me.name} · 3D design portfolio`;
 
@@ -44,42 +44,67 @@ track.append(...window.PROJECTS.map((p) => {
   const cap = make("span", { className: "cap" }, make("span", { textContent: p.title }), make("em", { textContent: p.kind }));
   return make("button", { type: "button", className: "card", onclick: () => open(p) }, thumb, cap);
 }));
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const r = $("#reel"); r.autoplay = false; r.pause(); }
 
-// Horizontal parallax gallery, adapted from David Faure's Codrops demo (MIT):
+// Scroll motion. Gallery parallax adapted from David Faure's Codrops demo (MIT):
 // https://github.com/davidfaure/horizontal-parallax-gallery-codrops
-const work = $("#work");
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (still) work.classList.add("still");
-else {
+const work = $("#work"), reel = $("#reel"), pause = $("#pause"), showreel = $("#showreel");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+pause.onclick = () => (reel.paused ? reel.play() : reel.pause());
+reel.onplay = () => (pause.textContent = "Pause");
+reel.onpause = () => (pause.textContent = "Play");
+
+if (calm) {
+  document.documentElement.classList.add("calm");
+  reel.autoplay = false;
+  reel.pause();
+  pause.textContent = "Play";
+} else {
   const thumbs = [...track.querySelectorAll(".thumb")];
+  const hero = $(".hero picture"), bar = make("i", { className: "progress" });
+  pin.append(bar);
   let travel = 0, current = 0;
-  const target = () => Math.min(Math.max(-work.getBoundingClientRect().top, 0), travel);
   const measure = () => {
     travel = Math.max(track.scrollWidth - pin.clientWidth, 0);
     work.style.height = `${travel + pin.offsetHeight}px`;
   };
   const frame = () => {
-    current += (target() - current) * 0.07;
-    track.style.transform = `translate3d(${-current}px,0,0)`;
+    const goal = clamp(-work.getBoundingClientRect().top, 0, travel);
+    const speed = goal - current;
+    current += speed * 0.08;
+    // the faster the scroll, the more the row leans, like the smear in the portrait
+    const lean = clamp(speed * 0.008, -7, 7);
+    track.style.transform = `translate3d(${-current}px,0,0) skewX(${-lean}deg)`;
+    bar.style.transform = `scaleX(${travel ? current / travel : 0})`;
     const half = innerWidth / 2;
     for (const t of thumbs) {
       const r = t.getBoundingClientRect();
-      const k = Math.max(-1, Math.min(1, (r.left + r.width / 2 - half) / half));
-      t.firstElementChild.style.transform = `translate3d(${-k * 10}%,0,0)`;
+      t.firstElementChild.style.transform = `translate3d(${-clamp((r.left + r.width / 2 - half) / half, -1, 1) * 10}%,0,0)`;
     }
+    // showreel grows from a framed card to the full screen
+    const grow = clamp(1 - showreel.getBoundingClientRect().top / innerHeight, 0, 1);
+    showreel.style.setProperty("--inset", (1 - grow).toFixed(3));
+    const y = clamp(scrollY / innerHeight, 0, 1);
+    hero.style.transform = `translate3d(0,${y * 12}%,0)`;
     requestAnimationFrame(frame);
   };
   new ResizeObserver(measure).observe(track);
   addEventListener("resize", measure);
-  // keyboard users: bring the focused project into view
   track.addEventListener("focusin", (e) => {
     const card = e.target.closest(".card");
     if (!card || !card.matches(":focus-visible")) return;
     pin.scrollLeft = 0;
-    const x = Math.min(Math.max(card.offsetLeft - (innerWidth - card.offsetWidth) / 2, 0), travel);
-    scrollTo({ top: work.offsetTop + x });
+    scrollTo({ top: work.offsetTop + clamp(card.offsetLeft - (innerWidth - card.offsetWidth) / 2, 0, travel), behavior: "instant" });
   });
   measure();
   frame();
+
+  if (matchMedia("(pointer: fine)").matches) {
+    const cur = $("#cursor");
+    addEventListener("pointermove", (e) => {
+      cur.style.translate = `${e.clientX}px ${e.clientY}px`;
+      cur.classList.toggle("on", !!e.target.closest(".card") && !view.open);
+    });
+  }
 }
