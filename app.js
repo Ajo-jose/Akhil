@@ -33,7 +33,10 @@ $("#close").onclick = () => view.close();
 view.onclick = (e) => e.target === view && view.close();
 view.onclose = () => $("#vm").replaceChildren();
 
-$("#work").append(...window.PROJECTS.map((p) => {
+const track = make("div", { className: "track" });
+const pin = make("div", { className: "pin" }, track);
+$("#work").append(pin);
+track.append(...window.PROJECTS.map((p) => {
   const img = make("img", { src: p.cover, alt: "", loading: "lazy" });
   img.style.objectPosition = p.pos;
   const thumb = make("span", { className: "thumb" }, img);
@@ -42,3 +45,41 @@ $("#work").append(...window.PROJECTS.map((p) => {
   return make("button", { type: "button", className: "card", onclick: () => open(p) }, thumb, cap);
 }));
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const r = $("#reel"); r.autoplay = false; r.pause(); }
+
+// Horizontal parallax gallery, adapted from David Faure's Codrops demo (MIT):
+// https://github.com/davidfaure/horizontal-parallax-gallery-codrops
+const work = $("#work");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (still) work.classList.add("still");
+else {
+  const thumbs = [...track.querySelectorAll(".thumb")];
+  let travel = 0, current = 0;
+  const target = () => Math.min(Math.max(-work.getBoundingClientRect().top, 0), travel);
+  const measure = () => {
+    travel = Math.max(track.scrollWidth - pin.clientWidth, 0);
+    work.style.height = `${travel + pin.offsetHeight}px`;
+  };
+  const frame = () => {
+    current += (target() - current) * 0.07;
+    track.style.transform = `translate3d(${-current}px,0,0)`;
+    const half = innerWidth / 2;
+    for (const t of thumbs) {
+      const r = t.getBoundingClientRect();
+      const k = Math.max(-1, Math.min(1, (r.left + r.width / 2 - half) / half));
+      t.firstElementChild.style.transform = `translate3d(${-k * 10}%,0,0)`;
+    }
+    requestAnimationFrame(frame);
+  };
+  new ResizeObserver(measure).observe(track);
+  addEventListener("resize", measure);
+  // keyboard users: bring the focused project into view
+  track.addEventListener("focusin", (e) => {
+    const card = e.target.closest(".card");
+    if (!card || !card.matches(":focus-visible")) return;
+    pin.scrollLeft = 0;
+    const x = Math.min(Math.max(card.offsetLeft - (innerWidth - card.offsetWidth) / 2, 0), travel);
+    scrollTo({ top: work.offsetTop + x });
+  });
+  measure();
+  frame();
+}
