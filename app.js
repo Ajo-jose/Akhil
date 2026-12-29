@@ -82,7 +82,8 @@ if (calm) {
     const half = innerWidth / 2;
     for (const t of thumbs) {
       const r = t.getBoundingClientRect();
-      t.firstElementChild.style.transform = `translate3d(${-clamp((r.left + r.width / 2 - half) / half, -1, 1) * 10}%,0,0)`;
+      const shift = `translate3d(${-clamp((r.left + r.width / 2 - half) / half, -1, 1) * 10}%,0,0)`;
+      for (const m of t.querySelectorAll("img, video")) m.style.transform = shift;
     }
     // showreel grows from a framed card to the full screen
     const grow = clamp(1 - showreel.getBoundingClientRect().top / innerHeight, 0, 1);
