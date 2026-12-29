@@ -10,13 +10,15 @@ $("[data-intro]").textContent = me.intro;
 document.title = `${me.name} · 3D design portfolio`;
 
 const links = [
-  me.email && ["Email", `mailto:${me.email}`],
+  me.email && [me.email, `mailto:${me.email}`],
+  me.phone && [me.phone, `tel:${me.phone.replace(/\s/g, "")}`],
   me.whatsapp && ["WhatsApp", `https://wa.me/${me.whatsapp}`],
   me.instagram && ["Instagram", `https://instagram.com/${me.instagram}`],
 ].filter(Boolean);
 $("#links").append(...(links.length
   ? links.map(([t, href]) => make("a", { textContent: t, href }))
   : [make("p", { textContent: "Contact details coming soon." })]));
+if (me.fullName) $("#links").before(make("p", { className: "full", textContent: me.fullName }));
 
 const view = $("#view");
 function open(p) {

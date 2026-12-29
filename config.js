@@ -2,7 +2,9 @@
 window.PROFILE = {
   name: "AKHIL",
   intro: "3D designer. Product renders, packaging, scenes and motion.",
-  email: "",
+  email: "contact.akhiljose@gmail.com",
+  phone: "+91 98477 19839",
+  fullName: "Akhil Jose",
   whatsapp: "",   // digits with country code, e.g. 9715XXXXXXXX
   instagram: "",  // username only
 };

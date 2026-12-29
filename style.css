@@ -64,3 +64,6 @@ dialog::backdrop{background:#000d;backdrop-filter:blur(14px)}
 .calm .stage{clip-path:none}
 .calm .pin{position:static;height:auto;overflow-x:auto;padding:64px 0}
 .calm .thumb img{left:0;width:100%}
+.full{font-size:clamp(16px,2vw,28px);font-weight:400}
+#links a{font-size:clamp(12px,1.2vw,16px);overflow-wrap:anywhere}
+footer{gap:28px}
