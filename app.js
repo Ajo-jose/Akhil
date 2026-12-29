@@ -66,7 +66,7 @@ if (calm) {
   pause.textContent = "Play";
 } else {
   const thumbs = [...track.querySelectorAll(".thumb")];
-  const hero = $(".layers"), shot = $(".shot img"), facts = $(".facts"), bar = make("i", { className: "progress" });
+  const hero = $(".layers"), bar = make("i", { className: "progress" });
   pin.append(bar);
   let travel = 0, current = 0;
   const measure = () => {
@@ -94,7 +94,6 @@ if (calm) {
     hero.style.transform = `translate3d(0,${y * 22}%,0)`;
     hero.style.filter = y > 0.02 ? `blur(${(y * 6).toFixed(1)}px)` : "";
     hero.style.opacity = 1 - y * 0.8;
-    shot.style.translate = `0 ${(clamp(facts.getBoundingClientRect().top / innerHeight, -1, 1) * 7).toFixed(2)}%`;
     requestAnimationFrame(frame);
   };
   new ResizeObserver(measure).observe(track);
@@ -115,4 +114,9 @@ if (calm) {
       cur.classList.toggle("on", !!e.target.closest(".card") && !view.open);
     });
   }
+}
+
+// the process film plays only while it is on screen, and not at all with reduced motion
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  new IntersectionObserver(([e]) => { const v = e.target; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.25 }).observe(document.querySelector(".shot video"));
 }
