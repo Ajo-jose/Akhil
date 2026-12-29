@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D design portfolio</title>
+<meta name="description" content="3D product renders, packaging, scenes and motion.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1 data-name></h1><p data-intro></p></div>
+  <nav><a href="#work">Work</a><a href="#contact" class="cta">Get in touch</a></nav>
+</header>
+<video id="reel" src="media/showreel.mp4" poster="media/showreel-poster.jpg" autoplay muted loop playsinline controls aria-label="Showreel"></video>
+<main id="work"></main>
+<footer id="contact"><h2>Get in touch</h2><div id="links"></div></footer>
+<dialog id="view" aria-labelledby="vt">
+  <div class="bar"><div><h2 id="vt"></h2><p id="vk"></p></div><button type="button" id="close">Close</button></div>
+  <p id="vx"></p>
+  <div id="vm"></div>
+</dialog>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
