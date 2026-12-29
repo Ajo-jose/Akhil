@@ -14,6 +14,8 @@ const links = [
   me.phone && [me.phone, `tel:${me.phone.replace(/\s/g, "")}`],
   me.whatsapp && ["WhatsApp", `https://wa.me/${me.whatsapp}`],
   me.instagram && ["Instagram", `https://instagram.com/${me.instagram}`],
+  me.behance && ["Behance", `https://www.behance.net/${me.behance}`],
+  me.linkedin && ["LinkedIn", `https://www.linkedin.com/in/${me.linkedin}`],
 ].filter(Boolean);
 $("#links").append(...(links.length
   ? links.map(([t, href]) => make("a", { textContent: t, href }))

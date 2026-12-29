@@ -6,5 +6,7 @@ window.PROFILE = {
   phone: "+91 98477 19839",
   fullName: "Akhil Jose",
   whatsapp: "",   // digits with country code, e.g. 9715XXXXXXXX
-  instagram: "",  // username only
+  instagram: "3drealm_by_akhil",
+  behance: "akhiljose",
+  linkedin: "akhil-jose-327b571a7",  // username only
 };
