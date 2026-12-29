@@ -53,31 +53,24 @@
   addEventListener("pointermove", (e) => ((px = e.clientX), (py = e.clientY)));
   addEventListener("pointerup", (e) => e.pointerType !== "mouse" && (px = -9999));
 
-  // gallery: videos play inside their cards while on screen
+  // gallery: videos play inside their tiles while on screen
   const cards = [...document.querySelectorAll(".card")];
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      e.target.classList.toggle("in", e.isIntersecting);
+      if (e.isIntersecting) e.target.classList.add("in");
       const v = e.target.querySelector("video");
       if (v) e.isIntersecting && !document.querySelector("#view").open ? v.play().catch(() => {}) : v.pause();
     }
   }, { threshold: 0.25 });
-  cards.forEach((card, i) => {
-    const clip = window.PROJECTS[i].media.find((m) => m.type === "video");
+  cards.forEach((card) => {
+    const clip = card.dataset.video;
     if (clip) {
-      const v = Object.assign(document.createElement("video"), { src: clip.src, muted: true, loop: true, playsInline: true, preload: "none" });
+      const v = Object.assign(document.createElement("video"), { src: clip, muted: true, loop: true, playsInline: true, preload: "none" });
       v.onplaying = () => v.classList.add("on");
       card.querySelector("img").after(v);
     }
     seen.observe(card);
     card.addEventListener("click", () => card.querySelector("video")?.pause());
-    card.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -6}deg`);
-      card.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
-    });
-    card.addEventListener("pointerleave", () => (card.style.cssText = ""));
   });
   document.querySelector("#view").addEventListener("close", () => cards.forEach((c) => { seen.unobserve(c); seen.observe(c); }));
 

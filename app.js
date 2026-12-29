@@ -23,7 +23,7 @@ $("#links").append(...(links.length
 if (me.fullName) $("#links").before(make("p", { className: "full", textContent: me.fullName }));
 
 const view = $("#view");
-function open(p) {
+function open(p, at = 0) {
   $("#vt").textContent = p.title;
   $("#vk").textContent = p.kind;
   $("#vx").textContent = p.text;
@@ -32,26 +32,29 @@ function open(p) {
     : make("img", { src: m.src, width: m.w, height: m.h, alt: `${p.title}, image ${i + 1}`, loading: "lazy" })));
   view.showModal();
   view.scrollTop = 0;
+  if (at) $("#vm").children[at].scrollIntoView({ block: "center", behavior: "instant" });
 }
 $("#close").onclick = () => view.close();
 view.onclick = (e) => e.target === view && view.close();
 view.onclose = () => $("#vm").replaceChildren();
 
-const track = make("div", { className: "track" });
-const pin = make("div", { className: "pin" }, track);
-$("#work").append(pin);
-track.append(...window.PROJECTS.map((p) => {
-  const img = make("img", { src: p.cover, alt: "", loading: "lazy" });
-  img.style.objectPosition = p.pos;
+// every image and video from every project, uncropped, in a masonry grid
+const grid = make("div", { className: "grid" });
+$("#work").append(grid);
+grid.append(...window.PROJECTS.flatMap((p) => p.media.map((m, i) => {
+  const video = m.type === "video";
+  const img = make("img", { src: video ? m.poster : m.src, alt: "", loading: "lazy" });
+  if (m.w) Object.assign(img, { width: m.w, height: m.h });
   const thumb = make("span", { className: "thumb" }, img);
-  if (p.media.some((m) => m.type === "video")) thumb.append(make("span", { className: "tag", textContent: "Video" }));
-  const cap = make("span", { className: "cap" }, make("span", { textContent: p.title }), make("em", { textContent: p.kind }));
-  return make("button", { type: "button", className: "card", onclick: () => open(p) }, thumb, cap);
-}));
+  if (video) thumb.append(make("span", { className: "tag", textContent: "Video" }));
+  const card = make("button", { type: "button", className: "card", onclick: () => open(p, i) }, thumb, make("span", { className: "cap", textContent: p.title }));
+  if (video) card.dataset.video = m.src;
+  card.setAttribute("aria-label", `${p.title}, ${video ? "video" : "image"}`);
+  return card;
+})));
 
-// Scroll motion. Gallery parallax adapted from David Faure's Codrops demo (MIT):
-// https://github.com/davidfaure/horizontal-parallax-gallery-codrops
-const work = $("#work"), reel = $("#reel"), pause = $("#pause"), showreel = $("#showreel");
+// Scroll motion
+const reel = $("#reel"), pause = $("#pause"), showreel = $("#showreel");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
@@ -65,28 +68,8 @@ if (calm) {
   reel.pause();
   pause.textContent = "Play";
 } else {
-  const thumbs = [...track.querySelectorAll(".thumb")];
-  const hero = $(".layers"), bar = make("i", { className: "progress" });
-  pin.append(bar);
-  let travel = 0, current = 0;
-  const measure = () => {
-    travel = Math.max(track.scrollWidth - pin.clientWidth, 0);
-    work.style.height = `${travel + pin.offsetHeight}px`;
-  };
+  const hero = $(".layers");
   const frame = () => {
-    const goal = clamp(-work.getBoundingClientRect().top, 0, travel);
-    const speed = goal - current;
-    current += speed * 0.08;
-    // the faster the scroll, the more the row leans, like the smear in the portrait
-    const lean = clamp(speed * 0.008, -7, 7);
-    track.style.transform = `translate3d(${-current}px,0,0) skewX(${-lean}deg)`;
-    bar.style.transform = `scaleX(${travel ? current / travel : 0})`;
-    const half = innerWidth / 2;
-    for (const t of thumbs) {
-      const r = t.getBoundingClientRect();
-      const shift = `translate3d(${-clamp((r.left + r.width / 2 - half) / half, -1, 1) * 10}%,0,0)`;
-      for (const m of t.querySelectorAll("img, video")) m.style.transform = shift;
-    }
     // showreel grows from a framed card to the full screen
     const grow = clamp(1 - showreel.getBoundingClientRect().top / innerHeight, 0, 1);
     showreel.style.setProperty("--inset", (1 - grow).toFixed(3));
@@ -96,15 +79,6 @@ if (calm) {
     hero.style.opacity = 1 - y * 0.8;
     requestAnimationFrame(frame);
   };
-  new ResizeObserver(measure).observe(track);
-  addEventListener("resize", measure);
-  track.addEventListener("focusin", (e) => {
-    const card = e.target.closest(".card");
-    if (!card || !card.matches(":focus-visible")) return;
-    pin.scrollLeft = 0;
-    scrollTo({ top: work.offsetTop + clamp(card.offsetLeft - (innerWidth - card.offsetWidth) / 2, 0, travel), behavior: "instant" });
-  });
-  measure();
   frame();
 
   if (matchMedia("(pointer: fine)").matches) {
