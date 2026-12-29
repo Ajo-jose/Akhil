@@ -1,4 +1,4 @@
-// Real-time 3D objects between the name and the portrait. They nod to the work: a ruby, a keycap, a ring, a sphere.
+// Real-time 3D objects between the name and the portrait. Black glass nods to the work: a gem, a keycap, a ring, a sphere.
 import * as THREE from "./vendor/three.module.min.js";
 import { RoomEnvironment } from "./vendor/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "./vendor/RoundedBoxGeometry.js";
@@ -20,14 +20,16 @@ if (renderer) {
   sun.position.set(-3, 4, 5);
   scene.add(sun);
 
-  const mat = (o) => new THREE.MeshPhysicalMaterial(o);
+  // black glass: dark, slightly see-through, with sharp reflections
+  const glass = (o) => new THREE.MeshPhysicalMaterial({ color: 0x07080a, metalness: 0.35, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02,
+    ior: 1.7, envMapIntensity: 2.4, transparent: true, opacity: 0.85, ...o });
   const gem = new THREE.LatheGeometry([[0, -1], [0.72, -0.2], [0.72, 0.35], [0.4, 0.75], [0, 0.75]].map(([x, y]) => new THREE.Vector2(x, y)), 8);
   // [geometry, material, desktop [x, y], phone [x, y], size], x and y as fractions of the half view
   const items = [
-    [gem, mat({ color: 0xa3081c, metalness: 0.65, roughness: 0.08, clearcoat: 1, flatShading: true }), [-0.73, 0.02], [-0.7, 0.2], 0.8],
-    [new THREE.TorusGeometry(0.75, 0.27, 48, 120), mat({ color: 0xd9d9d9, metalness: 1, roughness: 0.07 }), [0.74, 0.42], [0.68, 0.64], 0.75],
-    [new RoundedBoxGeometry(1.1, 0.8, 1.1, 6, 0.18), mat({ color: 0x3f6248, roughness: 0.35, clearcoat: 0.6 }), [0.7, -0.3], [0.72, -0.1], 0.65],
-    [new THREE.SphereGeometry(0.55, 64, 48), mat({ color: 0xc9a46a, metalness: 1, roughness: 0.22 }), [-0.6, 0.55], [-0.72, 0.68], 0.55],
+    [gem, glass({ flatShading: true, envMapIntensity: 1.3 }), [-0.73, 0.02], [-0.7, 0.2], 0.8],
+    [new THREE.TorusGeometry(0.75, 0.27, 48, 120), glass(), [0.74, 0.42], [0.68, 0.64], 0.75],
+    [new RoundedBoxGeometry(1.1, 0.8, 1.1, 6, 0.18), glass(), [0.7, -0.3], [0.72, -0.1], 0.65],
+    [new THREE.SphereGeometry(0.55, 64, 48), glass(), [-0.6, 0.55], [-0.72, 0.68], 0.55],
   ].map(([geo, m, wide, tall, size], i) => {
     const mesh = new THREE.Mesh(geo, m);
     mesh.rotation.set(0.5 + i, i * 1.7, 0.3 * i);
